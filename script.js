@@ -1503,6 +1503,27 @@ var PLACES = [
 })();
 
 /* ───────────────────────────────────────────────────────────────
+   SUBTITLE READ · plain-text tooltip              added 2026-12-03
+   Copies each script subtitle into data-read (first letter capital,
+   as displayed) for the CSS tooltip. Keyboard: Tab to it. Touch:
+   tap to show, tap anywhere else to hide.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var ems = document.querySelectorAll('h2 > em.t-rope-i');
+  ems.forEach(function (em) {
+    var t = em.textContent.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    em.setAttribute('data-read', t.charAt(0).toUpperCase() + t.slice(1));
+    em.setAttribute('tabindex', '0');
+  });
+  document.addEventListener('click', function (e) {
+    var hit = e.target.closest && e.target.closest('h2 > em.t-rope-i[data-read]');
+    ems.forEach(function (em) { if (em !== hit) em.classList.remove('is-read'); });
+    if (hit) hit.classList.toggle('is-read');
+  });
+})();
+
+/* ───────────────────────────────────────────────────────────────
    NAWAJUTSU · □ △ ○ box (D3)                    added 2026-09-14
    Tabs and states are pure CSS. This only drives the foot slider
    in the triangle pane. Markup renders at Wide with no JS.

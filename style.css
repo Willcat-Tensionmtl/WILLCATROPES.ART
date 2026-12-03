@@ -6498,6 +6498,32 @@ h2 .enso-o::before { content: ""; position: absolute; left: 50%; top: 58%; width
 .rope-anim #C2 h2.is-in em.t-rope-i::before, .rope-anim #D2 h2.is-in em.t-rope-i::before, .rope-anim #E2 h2.is-in em.t-rope-i::before { clip-path: inset(0 0 0 0); }
 
 /* ═══════════════════════════════════════════════════════════════
+   SUBTITLE READ · plain-text tooltip              added 2026-12-03
+   The script subtitles are decorative; hovering, focusing or tapping
+   one shows the same words in an easy-read serif just below it.
+   script.js copies each subtitle's text into data-read and makes it
+   focusable. Add-only.
+   ═══════════════════════════════════════════════════════════════ */
+h2 em.t-rope-i[data-read] { cursor: help; outline: none; }
+h2 em.t-rope-i[data-read]::after {
+  content: attr(data-read);
+  position: absolute; left: 0; top: calc(100% + .35rem); z-index: 20;
+  font-family: 'Shippori Mincho', Georgia, serif; font-weight: 500;
+  font-size: 1.05rem; line-height: 1.4; letter-spacing: .01em; color: #f4effa;
+  text-transform: none; white-space: normal; width: max-content; max-width: min(28rem, 80vw);
+  padding: .45rem .75rem; background: #221b2c; border: 1px solid rgba(201,168,76,.45); border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(-4px); pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+h2 em.t-rope-i[data-read]:hover::after,
+h2 em.t-rope-i[data-read]:focus-visible::after,
+h2 em.t-rope-i[data-read].is-read::after { opacity: 1; transform: none; }
+h2 em.t-rope-i[data-read]:focus-visible { box-shadow: 0 0 0 1px rgba(201,168,76,.6); border-radius: 2px; }
+section h2:has(em.t-rope-i:hover), section h2:has(em.t-rope-i:focus-visible), section h2:has(em.t-rope-i.is-read) { z-index: 20; }
+@media (prefers-reduced-motion: reduce) { h2 em.t-rope-i[data-read]::after { transition: none; transform: none; } }
+
+/* ═══════════════════════════════════════════════════════════════
    NAWAJUTSU · □ △ ○ box (D3)                    added 2026-09-14
    Add-only, namespaced .nwb. Tabs and states are CSS only.
    ═══════════════════════════════════════════════════════════════ */
