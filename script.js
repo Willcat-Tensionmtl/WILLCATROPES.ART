@@ -1138,19 +1138,24 @@ var PLACES = [
   { place: 'Birdhaus',                city: 'Toronto',              lat: 43.65, lon: -79.38,  type: 'presented', when: '2025' },
   { place: 'Untangled',               city: 'Toronto',              lat: 43.65, lon: -79.38,  type: 'presented', when: 'at Toronto Kinbaku Salon · Jan 2024' },
   { place: 'Montreal Fetish Weekend', city: 'Montréal',             lat: 45.50, lon: -73.57,  type: 'presented', when: 'Every year since 2019!?' },
+  { place: 'Studio TIEY',             city: 'Antwerp, Belgium',     lat: 51.22, lon: 4.40,    type: 'presented', when: 'Oct 30 to Nov 1' },
   // □ Attended
   { place: 'L.A.B.',                  city: 'Quebec City',          lat: 46.81, lon: -71.21,  type: 'attended',  when: 'Class' },
   { place: 'Toronto Kinbaku Salon',   city: 'Toronto',              lat: 43.65, lon: -79.38,  type: 'attended',  when: 'Open space' },
   { place: 'Oasis Aqua Lounge',       city: 'Toronto',              lat: 43.65, lon: -79.38,  type: 'attended',  when: '' },
+  { place: 'IKSK',                    city: 'Berlin, Germany',      lat: 52.52, lon: 13.40,   type: 'attended',  when: 'for eurix' },
+  { place: 'KITKATCLUB',              city: 'Berlin, Germany',      lat: 52.52, lon: 13.40,   type: 'attended',  when: '' },
+  { place: 'The Boring Dojo',         city: 'Brussels, Belgium',    lat: 50.85, lon: 4.35,    type: 'attended',  when: '' },
   // ◉ Planned / in discussion to visit
-  { place: 'Studio TIEY',             city: 'Antwerp, Belgium',     lat: 51.22, lon: 4.40,    type: 'planned',   when: 'Upcoming · Oct 30 to Nov 1' },
   { place: 'Provence',                city: 'Provence, France',     lat: 43.90, lon: 5.80,    type: 'planned',   when: '2027 · in discussion' },
   // ○ Want to visit
   { place: 'FetishBar Zoo',           city: 'Osaka, Japan',         lat: 34.69, lon: 135.50,  type: 'visit',     when: '' },
   { place: 'Titty Twister',           city: 'Tokyo, Japan',         lat: 35.68, lon: 139.69,  type: 'visit',     when: 'TBC' },
   { place: 'Arcadia Osaka',           city: 'Osaka, Japan',         lat: 34.69, lon: 135.50,  type: 'visit',     when: '' },
   { place: 'Cordespace',              city: 'Quebec City',          lat: 46.81, lon: -71.21,  type: 'visit',     when: '' },
-  { place: 'Yaritori',                city: 'Colombia · city TBC',  lat: 6.50,  lon: -75.00,  type: 'visit',     when: '' }
+  { place: 'Yaritori',                city: 'Colombia · city TBC',  lat: 6.50,  lon: -75.00,  type: 'visit',     when: '' },
+  { place: 'Daruma',                  city: 'Berlin, Germany',      lat: 52.52, lon: 13.40,   type: 'visit',     when: '' },
+  { place: 'Yugen Studio',            city: 'Milan, Italy',         lat: 45.46, lon: 9.19,    type: 'visit',     when: '' }
 ];
 
 (function () {
@@ -1425,6 +1430,65 @@ var PLACES = [
     var near = list.filter(function(o) { return o.dist <= best * 1.25; });
     near[Math.floor(Math.random() * near.length)].d.click();
   });
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   SUBTITLE FIT · h2 > em.t-rope-i                added 2026-12-01
+   One shared size for every second line: the largest size at which
+   the longest one still fits its column on one line, never larger
+   than its own title line. Recomputed on resize and once fonts load.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var root = document.documentElement, REF = 40;
+  function fit() {
+    var ems = [].slice.call(document.querySelectorAll('h2 > em.t-rope-i'));
+    if (!ems.length) return;
+    /* 1. column widths, measured with normal wrapping so a long
+          unwrapped line can't stretch its own column            */
+    root.classList.remove('rope-fit');
+    var cols = ems.map(function (em) {
+      var h2 = em.parentNode, r = h2.getBoundingClientRect();
+      if (!r.width) return 0;                          /* hidden section */
+      var cs = getComputedStyle(h2);
+      var w = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return Math.min(w, window.innerWidth - r.left - 16);
+    });
+    /* 2. each line's width at a reference size, on one line */
+    root.style.setProperty('--rope-i-fs', REF + 'px');
+    root.classList.add('rope-fit');
+    var size = Infinity;
+    ems.forEach(function (em, i) {
+      var w = em.getBoundingClientRect().width;
+      if (!w || !cols[i]) return;
+      size = Math.min(size, REF * cols[i] / w,
+                      parseFloat(getComputedStyle(em.parentNode).fontSize));
+    });
+    if (size === Infinity) { root.classList.remove('rope-fit'); return; }
+    root.style.setProperty('--rope-i-fs', (Math.floor(size * 0.98 * 10) / 10) + 'px');
+  }
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 120); });
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   ZEN NIGHT · opener paint-in                    added 2026-12-03
+   Adds .is-in to the C2, D2, E2 titles the first time each is 60%
+   on screen. Skipped (everything shows finished) when reduced motion
+   is on or IntersectionObserver is missing.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var hs = document.querySelectorAll('#C2 h2, #D2 h2, #E2 h2');
+  if (!hs.length) return;
+  document.documentElement.classList.add('rope-anim');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .6 });
+  hs.forEach(function (h) { io.observe(h); });
 })();
 
 /* ───────────────────────────────────────────────────────────────
