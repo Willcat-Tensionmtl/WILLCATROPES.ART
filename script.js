@@ -1433,38 +1433,49 @@ var PLACES = [
 })();
 
 /* ───────────────────────────────────────────────────────────────
-   SUBTITLE FIT · h2 > em.t-rope-i                added 2026-12-01
-   One shared size for every second line: the largest size at which
-   the longest one still fits its column on one line, never larger
-   than its own title line. Recomputed on resize and once fonts load.
+   SUBTITLE + TITLE FIT · h2                      added 2026-12-01
+   One shared size for every subtitle (h2 > em.t-rope-i) and one for
+   every title line, title = subtitle × 1.32.   title rule 2026-12-03
+   Both are the largest sizes at which the widest line of every h2
+   still fits its column on one line, and the title never grows past
+   the h2 size the stylesheet gives it. Recomputed on resize and once
+   fonts load.
    ─────────────────────────────────────────────────────────────── */
 (function () {
-  var root = document.documentElement, REF = 40;
+  var root = document.documentElement, REF = 40, K = 1.32;
   function fit() {
-    var ems = [].slice.call(document.querySelectorAll('h2 > em.t-rope-i'));
-    if (!ems.length) return;
-    /* 1. column widths, measured with normal wrapping so a long
-          unwrapped line can't stretch its own column            */
-    root.classList.remove('rope-fit');
-    var cols = ems.map(function (em) {
-      var h2 = em.parentNode, r = h2.getBoundingClientRect();
+    var hs = [].slice.call(document.querySelectorAll('h2')).filter(function (h) {
+      return h.querySelector(':scope > em.t-rope-i');
+    });
+    if (!hs.length) return;
+    /* 1. columns and the stylesheet's own h2 size, with normal wrapping */
+    root.classList.remove('rope-fit', 'rope-measure');
+    hs.forEach(function (h) { h.classList.add('rope-t'); });
+    var capH = Infinity;
+    var cols = hs.map(function (h) {
+      var r = h.getBoundingClientRect();
       if (!r.width) return 0;                          /* hidden section */
-      var cs = getComputedStyle(h2);
+      var cs = getComputedStyle(h);
+      capH = Math.max(capH === Infinity ? 0 : capH, parseFloat(cs.fontSize));
       var w = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       return Math.min(w, window.innerWidth - r.left - 16);
     });
-    /* 2. each line's width at a reference size, on one line */
+    /* 2. every line at reference sizes, unwrapped; widest line per h2 */
     root.style.setProperty('--rope-i-fs', REF + 'px');
-    root.classList.add('rope-fit');
+    root.style.setProperty('--rope-h-fs', (REF * K) + 'px');
+    root.classList.add('rope-fit', 'rope-measure');
     var size = Infinity;
-    ems.forEach(function (em, i) {
-      var w = em.getBoundingClientRect().width;
+    hs.forEach(function (h, i) {
+      var w = h.getBoundingClientRect().width;
       if (!w || !cols[i]) return;
-      size = Math.min(size, REF * cols[i] / w,
-                      parseFloat(getComputedStyle(em.parentNode).fontSize));
+      size = Math.min(size, REF * cols[i] / w);
     });
+    root.classList.remove('rope-measure');
     if (size === Infinity) { root.classList.remove('rope-fit'); return; }
-    root.style.setProperty('--rope-i-fs', (Math.floor(size * 0.98 * 10) / 10) + 'px');
+    size = Math.min(size * 0.98, capH / K);
+    size = Math.floor(size * 10) / 10;
+    root.style.setProperty('--rope-i-fs', size + 'px');
+    root.style.setProperty('--rope-h-fs', (Math.floor(size * K * 10) / 10) + 'px');
   }
   var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 120); });
   fit();
