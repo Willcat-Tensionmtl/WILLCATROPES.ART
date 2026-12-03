@@ -1503,6 +1503,27 @@ var PLACES = [
 })();
 
 /* ───────────────────────────────────────────────────────────────
+   OPENER REPLAY · hover                          added 2026-12-03
+   Hovering a C2 / D2 / E2 heading after its first paint-in plays the
+   mark and the wash again from the start. Not while it is still
+   playing; not with reduced motion (no .rope-anim then).
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var root = document.documentElement, busy = new WeakMap();
+  document.querySelectorAll('#C2 h2, #D2 h2, #E2 h2').forEach(function (h) {
+    h.addEventListener('mouseenter', function () {
+      if (!root.classList.contains('rope-anim') || !h.classList.contains('is-in')) return;
+      var now = Date.now(); if (busy.get(h) > now) return;
+      busy.set(h, now + 2600);                            /* paint-in 1.6s, wash ends ~2.2s */
+      h.classList.add('rope-reset'); h.classList.remove('is-in');
+      void h.offsetWidth;                                 /* commit the reset frame */
+      h.classList.remove('rope-reset');
+      requestAnimationFrame(function () { h.classList.add('is-in'); });
+    });
+  });
+})();
+
+/* ───────────────────────────────────────────────────────────────
    SUBTITLE READ · plain-text tooltip              added 2026-12-03
    Copies each script subtitle into data-read (first letter capital,
    as displayed) for the CSS tooltip. Keyboard: Tab to it. Touch:
